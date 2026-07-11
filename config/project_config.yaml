@@ -1,0 +1,161 @@
+# =====================================================
+# Healthcare Medallion Architecture Project
+# Project Configuration
+# =====================================================
+
+project:
+  name: Healthcare Medallion Architecture
+  version: "1.0"
+  author: Sanni Kumar
+  environment: Development
+
+# =====================================================
+# Azure Configuration
+# =====================================================
+
+azure:
+  resource_group: rg-healthcare-medallion
+  location: Central India
+  storage_account: sthealthcaremed01
+  container: healthcare
+  workspace: dbw-healthcare-medallion-dev
+
+# =====================================================
+# Storage Paths
+# =====================================================
+
+paths:
+
+  raw: /mnt/healthcare/raw
+
+  bronze: /mnt/healthcare/bronze
+
+  silver: /mnt/healthcare/silver
+
+  gold: /mnt/healthcare/gold
+
+# =====================================================
+# Database Configuration
+# =====================================================
+
+database:
+
+  bronze: bronze_db
+
+  silver: silver_db
+
+  gold: gold_db
+
+# =====================================================
+# Source Files
+# =====================================================
+
+datasets:
+
+  - patients.csv
+  - doctors.csv
+  - appointments.csv
+  - treatments.csv
+  - billing.csv
+
+# =====================================================
+# Delta Tables
+# =====================================================
+
+tables:
+
+  bronze:
+    - patients
+    - doctors
+    - appointments
+    - treatments
+    - billing
+
+  silver:
+    - dim_patients
+    - dim_doctors
+
+  gold:
+    - fact_appointments
+
+# =====================================================
+# Notebook Execution Order
+# =====================================================
+
+notebooks:
+
+  - 01_ADLS_Connection
+
+  - 02_Bronze_Layer
+
+  - 03_Silver_Layer
+
+  - 04_Gold_Layer
+
+  - 05_Analysis
+
+  - 06_SQL_Analytics
+
+  - 07_Project_Summary
+
+  - 08_Metadata_Driven_Ingestion
+
+  - 09_Metadata_Configuration
+
+  - 10_Audit_Log_Setup
+
+  - 11_Data_Quality_Framework
+
+  - 12_Pipeline_State
+
+  - 13_Incremental_Load_Framework
+
+  - 14_SCD_Type2_Framework
+
+  - 15_Fact_Table_Load
+
+  - 16_Dimension_Tables
+
+  - 17_Metadata_Driven_Pipeline
+
+  - 18_Logging_Framework
+
+  - 19_Orchestration_Pipeline
+
+  - 20_End_to_End_Project_Execution
+
+# =====================================================
+# Power BI
+# =====================================================
+
+powerbi:
+
+  dashboard: Healthcare_Dashboard.pbix
+
+  report: Executive Dashboard
+
+# =====================================================
+# Logging
+# =====================================================
+
+logging:
+
+  level: INFO
+
+  file: output/logs/pipeline.log
+
+# =====================================================
+# Output
+# =====================================================
+
+output:
+
+  screenshots: output/screenshots
+
+  reports: output/pdf
+
+  diagrams: diagrams
+
+# =====================================================
+# End
+# =====================================================

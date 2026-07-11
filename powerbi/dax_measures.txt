@@ -1,0 +1,33 @@
+-- Total Patients
+Total Patients =
+COUNTROWS(dim_patients)
+
+------------------------------------------------
+
+-- Total Doctors
+Total Doctors =
+COUNTROWS(dim_doctors)
+
+------------------------------------------------
+
+-- Total Appointments
+Total Appointments =
+COUNTROWS(fact_appointments)
+
+------------------------------------------------
+
+-- Total Treatments
+Total Treatments =
+COUNTROWS(treatments)
+
+------------------------------------------------
+
+-- Total Revenue
+Total Revenue =
+SUM(billing[amount])
+
+------------------------------------------------
+
+-- Average Bill
+Average Bill =
+AVERAGE(billing[amount])
