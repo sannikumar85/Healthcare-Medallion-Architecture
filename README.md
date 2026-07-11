@@ -2,51 +2,50 @@
 
 ![Cover image](output/screenshort/cover_image.png)
 
-End-to-end healthcare data engineering project built on **Azure Data Lake Storage Gen2**, **Azure Databricks**, **Delta Lake**, **Databricks SQL Warehouse**, and **Power BI**.
+> End-to-end healthcare data engineering project built on **Azure Data Lake Storage Gen2**, **Azure Databricks**, **Delta Lake**, **Databricks SQL Warehouse**, and **Power BI**.
 
-This repository demonstrates how raw healthcare CSV files are ingested, standardized, modeled into a star schema, and visualized through an interactive analytics dashboard.
+This repository shows how raw healthcare CSV files are ingested, standardized, modeled into a star schema, and visualized through a clean Power BI dashboard. It is intentionally notebook-driven so the whole journey can be followed step by step.
 
----
-
-## Quick links
-
-- [Project overview](#project-overview)
-- [Architecture](#architecture)
-- [Medallion layers](#medallion-layers)
-- [Data model](#data-model)
-- [Repository structure](#repository-structure)
-- [Notebooks](#notebooks)
-- [SQL assets](#sql-assets)
-- [Screenshots](#screenshots)
-- [Setup and execution](#setup-and-execution)
-- [Dashboard](#dashboard)
-- [Future enhancements](#future-enhancements)
+<p align="center">
+	<a href="#project-at-a-glance">Project at a glance</a> •
+	<a href="#architecture-story">Architecture story</a> •
+	<a href="#visual-tour">Visual tour</a> •
+	<a href="#notebooks-map">Notebooks map</a> •
+	<a href="#how-to-run">How to run</a>
+</p>
 
 ---
 
-## Project overview
+## Project at a glance
 
-Healthcare organizations typically manage patients, doctors, appointments, billing, and treatments in separate systems. Raw files often contain duplicates, inconsistent formats, and incomplete records, which makes analytics difficult.
+| What | Details |
+|---|---|
+| Domain | Healthcare analytics and reporting |
+| Platform | Azure Data Lake Storage Gen2 + Azure Databricks |
+| Storage format | Delta Lake |
+| Serving layer | Databricks SQL Warehouse |
+| Visualization | Power BI |
+| Core pattern | Medallion Architecture |
+| Source files | Patients, Doctors, Appointments, Billing, Treatments |
+| Final model | Star schema with fact and dimension tables |
 
-This project solves that problem by implementing a **Medallion Architecture** pipeline:
+### What makes this project worth a look
 
-1. **Bronze** stores raw source data in Delta format.
-2. **Silver** cleans, validates, and standardizes the records.
-3. **Gold** creates analytics-ready fact and dimension tables.
-4. **Databricks SQL Warehouse** serves curated tables to Power BI.
-5. **Power BI** presents the final healthcare dashboard.
-
-The implementation is notebook-driven and organized for learning, documentation, and reproducibility.
+- Raw-to-curated pipeline from landing to dashboard.
+- Metadata-driven ingestion and audit logging.
+- Incremental load and SCD Type 2 framework support.
+- Reporting-ready Gold layer for BI consumption.
+- A screenshot-rich repo so the build can be reviewed visually, not just read like a tax form.
 
 ---
 
-## Architecture
+## Architecture story
 
 ![Project architecture](diagrams/architecture.png)
 
 ```mermaid
 flowchart TB
-		A[CSV source files\nPatients • Doctors • Billing • Treatments • Appointments] --> B[ADLS Gen2\nLanding / Bronze / Silver / Gold / Metadata / Audit]
+		A[CSV files\nPatients • Doctors • Billing • Treatments • Appointments] --> B[ADLS Gen2\nLanding / Bronze / Silver / Gold / Metadata / Audit]
 		B --> C[Azure Databricks Workspace]
 		C --> D[Bronze Layer\nRaw Delta]
 		D --> E[Silver Layer\nCleaned Delta]
@@ -55,51 +54,42 @@ flowchart TB
 		G --> H[Power BI Dashboard]
 ```
 
-### Project workflow
+### Why the layers matter
 
-![Project workflow](diagrams/project_workflow.png)
+The architecture is designed to keep the data journey simple and trustworthy:
 
-### Medallion architecture
+- **Bronze** preserves the raw source as-is.
+- **Silver** removes noise and inconsistencies.
+- **Gold** turns business logic into analytics-ready tables.
+- **SQL Warehouse** serves the curated data efficiently.
+- **Power BI** turns the final model into decisions and dashboards.
 
-![Medallion flow](diagrams/medallion_flow.png)
+### Flow diagrams
 
-### Data model
-
-![Healthcare data model](diagrams/data_model.png)
-
----
-
-## Medallion layers
-
-### Bronze layer
-
-- Lands the raw CSV files from the source system.
-- Converts source data to Delta format.
-- Preserves data exactly as received.
-
-### Silver layer
-
-- Removes duplicates.
-- Handles missing values.
-- Standardizes columns and formats.
-- Applies validation and quality checks.
-
-### Gold layer
-
-- Builds business-ready reporting tables.
-- Creates fact and dimension structures.
-- Optimizes data for analytics and Power BI.
-
-### Analytics serving
-
-- Gold tables are registered in **Databricks SQL Warehouse**.
-- Power BI connects directly to the warehouse for dashboards and KPIs.
+<table>
+	<tr>
+		<td align="center" width="50%">
+			<img src="diagrams/project_workflow.png" alt="Project workflow" />
+			<br /><b>Project workflow</b>
+		</td>
+		<td align="center" width="50%">
+			<img src="diagrams/medallion_flow.png" alt="Medallion flow" />
+			<br /><b>Medallion layers</b>
+		</td>
+	</tr>
+	<tr>
+		<td colspan="2" align="center">
+			<img src="diagrams/data_model.png" alt="Data model" width="70%" />
+			<br /><b>Healthcare star schema</b>
+		</td>
+	</tr>
+</table>
 
 ---
 
 ## Data sources
 
-The project works with five healthcare CSV sources:
+The project uses five healthcare CSV files:
 
 - `patients.csv`
 - `doctors.csv`
@@ -107,7 +97,203 @@ The project works with five healthcare CSV sources:
 - `billing.csv`
 - `treatments.csv`
 
-The raw files are stored in ADLS Gen2 under the landing area and then processed through the medallion pipeline.
+These files are loaded into ADLS Gen2 and then processed through the notebook pipeline.
+
+---
+
+## Medallion layers
+
+### Bronze layer
+
+The Bronze layer is the raw landing zone.
+
+- Stores source files in Delta format.
+- Preserves original records.
+- Acts as the trusted source for downstream processing.
+
+### Silver layer
+
+The Silver layer is where the data gets cleaned and normalized.
+
+- Removes duplicate records.
+- Handles missing values.
+- Standardizes columns and formats.
+- Applies validation and quality checks.
+
+### Gold layer
+
+The Gold layer is the business-ready reporting layer.
+
+- Builds fact and dimension structures.
+- Creates summary tables for KPI reporting.
+- Optimizes the model for Power BI and SQL Warehouse querying.
+
+### Serving layer
+
+- Gold tables are registered in **Databricks SQL Warehouse**.
+- Power BI connects to the warehouse and reads the curated tables.
+
+---
+
+## Visual tour
+
+The screenshots in `output/screenshort/` are arranged like a story: setup, ingestion, transformation, analytics, and delivery. Use the expandable sections below to keep the README readable while still keeping the evidence close at hand.
+
+<details>
+<summary><strong>Azure setup and data landing</strong></summary>
+
+<p align="center">
+	<img src="output/screenshort/02_Resource_Group.png" alt="Resource group" width="48%" />
+	<img src="output/screenshort/03_Storage_Account.png" alt="Storage account" width="48%" />
+</p>
+
+<p align="center">
+	<img src="output/screenshort/04_ADLS_Containers.png" alt="ADLS containers" width="48%" />
+	<img src="output/screenshort/05_Landing_Files.png" alt="Landing files" width="48%" />
+</p>
+
+</details>
+
+<details>
+<summary><strong>Databricks workspace and notebook execution</strong></summary>
+
+<p align="center">
+	<img src="output/screenshort/11_Databricks_Service_Overview.png" alt="Databricks service overview" width="48%" />
+	<img src="output/screenshort/12_Databricks_Workspace.png" alt="Databricks workspace" width="48%" />
+</p>
+
+<p align="center">
+	<img src="output/screenshort/13_Compute_Cluster.png" alt="Compute cluster" width="48%" />
+	<img src="output/screenshort/14_ADLS_Connection_Notebook.png" alt="ADLS connection notebook" width="48%" />
+</p>
+
+<p align="center">
+	<img src="output/screenshort/17_Bronze_Delta_Output.png" alt="Bronze output" width="32%" />
+	<img src="output/screenshort/19_Silver_Delta_Output.png" alt="Silver output" width="32%" />
+	<img src="output/screenshort/21_Gold_Delta_Output.png" alt="Gold output" width="32%" />
+</p>
+
+</details>
+
+<details>
+<summary><strong>Metadata, audit, quality, and orchestration</strong></summary>
+
+<p align="center">
+	<img src="output/screenshort/22_Metadata_Driven_Ingestion.png" alt="Metadata ingestion" width="48%" />
+	<img src="output/screenshort/23_Metadata_Configuration.png" alt="Metadata configuration" width="48%" />
+</p>
+
+<p align="center">
+	<img src="output/screenshort/24_Audit_Log_Setup.png" alt="Audit log setup" width="32%" />
+	<img src="output/screenshort/25_Data_Quality_Framework.png" alt="Data quality framework" width="32%" />
+	<img src="output/screenshort/26_Pipeline_State.png" alt="Pipeline state" width="32%" />
+</p>
+
+<p align="center">
+	<img src="output/screenshort/27_Incremental_Load_Framework.png" alt="Incremental load" width="32%" />
+	<img src="output/screenshort/28_SCD_Type2_Framework.png" alt="SCD Type 2" width="32%" />
+	<img src="output/screenshort/33_Orchestration_Pipeline.png" alt="Orchestration pipeline" width="32%" />
+</p>
+
+</details>
+
+<details>
+<summary><strong>Analytics and dashboard delivery</strong></summary>
+
+<p align="center">
+	<img src="output/screenshort/34_End_to_End_Project_Execution.png" alt="End-to-end execution" width="48%" />
+	<img src="output/screenshort/35_SQL_Warehouse.png" alt="SQL warehouse" width="48%" />
+</p>
+
+<p align="center">
+	<img src="output/screenshort/39_PowerBI_Data_Load.png" alt="Power BI data load" width="48%" />
+	<img src="output/screenshort/40_PowerBI_Model_View.png" alt="Power BI model view" width="48%" />
+</p>
+
+<p align="center">
+	<img src="powerbi/dashboard.png" alt="Power BI dashboard" width="85%" />
+</p>
+
+</details>
+
+---
+
+## Notebooks map
+
+The notebooks are ordered to match the actual project journey, from storage setup through final analytics.
+
+| Notebook | Purpose |
+|---|---|
+| `01_ADLS_Connection.ipynb` | Configure ADLS Gen2 authentication and paths |
+| `02_Bronze_Layer.ipynb` | Load raw files into Bronze Delta tables |
+| `03_Silver_Layer.ipynb` | Clean and standardize the Bronze data |
+| `04_Gold_Layer.ipynb` | Build Gold outputs and reporting tables |
+| `05_Analysis.ipynb` | Explore Gold data and validate the final model |
+| `06_SQL_Analytics.ipynb` | Run SQL analysis on curated tables |
+| `07_Project_Summary.ipynb` | Summarize the project output and results |
+| `08_Metadata_Driven_Ingestion.ipynb` | Ingest based on metadata configuration |
+| `09_Metadata_Configuration.ipynb` | Define source and target metadata |
+| `10_Audit_Log_Setup.ipynb` | Build audit log structure |
+| `11_Data_Quality_Framework.ipynb` | Apply data quality checks |
+| `12_Pipeline_State.ipynb` | Track pipeline execution state |
+| `13_Incremental_Load_Framework.ipynb` | Manage incremental loads |
+| `14_SCD_Type2_Framework.ipynb` | Demonstrate SCD Type 2 handling |
+| `15_Fact_Table_Load.ipynb` | Build the fact table |
+| `16_Dimension_Tables.ipynb` | Build the dimension tables |
+| `17_Metadata_Driven_Pipeline.ipynb` | Run the metadata-driven pipeline |
+| `18_Logging_Framework.ipynb` | Capture structured logs |
+| `19_Orchestration_Pipeline.ipynb` | Orchestrate the end-to-end flow |
+| `20_End_to_End_Project_Execution.ipynb` | Show final execution summary |
+
+### What the final execution shows
+
+- Source files processed successfully.
+- Bronze, Silver, and Gold layers created.
+- Audit and pipeline state frameworks enabled.
+- End-to-end project run completed successfully.
+
+---
+
+## SQL assets
+
+The `sql/` folder contains supporting scripts for validation and reporting:
+
+- `01_create_database.sql` — project database creation.
+- `02_create_tables.sql` — table inspection and validation.
+- `03_validation_queries.sql` — row-count and null-check validation.
+- `04_analytics_queries.sql` — reserved for additional analytics.
+- `05_dashboard_queries.sql` — dashboard extraction queries.
+- `06_views.sql` — reusable reporting views.
+- `07_stored_procedures.sql` — procedure-style analytical queries.
+
+These scripts complement the notebooks and make the final curated layer easy to query.
+
+---
+
+## Dashboard
+
+The Power BI dashboard is built on top of the Gold layer and the SQL Warehouse.
+
+### KPI cards
+
+- Total Patients
+- Total Doctors
+- Total Appointments
+- Total Treatments
+- Total Revenue
+- Average Bill
+
+### Common visuals
+
+- Appointments by doctor
+- Revenue by payment method
+- Appointment trend over time
+- Treatment analysis
+- Patient distribution
+
+### DAX measures
+
+The DAX definitions are stored in `powerbi/dax_measures.txt`.
 
 ---
 
@@ -178,170 +364,19 @@ src/
 	utilities.py
 ```
 
-### What each top-level folder is for
+### Folder guide
 
-- `docs/` — detailed written documentation for the project.
-- `diagrams/` — architecture and data-flow diagrams.
-- `notebooks/` — the Databricks notebook implementation.
-- `sql/` — validation, analytics, dashboard, and view scripts.
-- `powerbi/` — Power BI dashboard assets and DAX measures.
-- `output/screenshort/` — exported screenshots from Azure, Databricks, and Power BI.
-- `src/` — helper and logging utilities used by the project.
-
----
-
-## Notebooks
-
-The notebooks are arranged in a logical execution sequence:
-
-| Notebook | Purpose |
-|---|---|
-| `01_ADLS_Connection.ipynb` | Configure Azure Data Lake connection and authentication |
-| `02_Bronze_Layer.ipynb` | Load raw files into the Bronze Delta layer |
-| `03_Silver_Layer.ipynb` | Clean and standardize data into the Silver layer |
-| `04_Gold_Layer.ipynb` | Build Gold tables and reporting outputs |
-| `05_Analysis.ipynb` | Exploratory analysis and validation |
-| `06_SQL_Analytics.ipynb` | SQL-based analytics on curated tables |
-| `07_Project_Summary.ipynb` | End-to-end summary and results |
-| `08_Metadata_Driven_Ingestion.ipynb` | Metadata-driven file ingestion pipeline |
-| `09_Metadata_Configuration.ipynb` | Metadata setup and configuration |
-| `10_Audit_Log_Setup.ipynb` | Audit logging framework |
-| `11_Data_Quality_Framework.ipynb` | Data quality rules and checks |
-| `12_Pipeline_State.ipynb` | Pipeline state tracking |
-| `13_Incremental_Load_Framework.ipynb` | Incremental load logic |
-| `14_SCD_Type2_Framework.ipynb` | Slowly changing dimension type 2 logic |
-| `15_Fact_Table_Load.ipynb` | Fact table creation and loading |
-| `16_Dimension_Tables.ipynb` | Dimension table creation |
-| `17_Metadata_Driven_Pipeline.ipynb` | Full metadata-driven pipeline orchestration |
-| `18_Logging_Framework.ipynb` | Structured logging and traceability |
-| `19_Orchestration_Pipeline.ipynb` | Orchestrated pipeline execution |
-| `20_End_to_End_Project_Execution.ipynb` | Final end-to-end execution summary |
-
-### Implementation proof
-
-- The workspace contains the Databricks notebooks shown in the screenshots.
-- The final execution notebook reports **SUCCESS** for the end-to-end project run.
+- `docs/` — written explanations and project documentation.
+- `diagrams/` — architecture, workflow, and model visuals.
+- `notebooks/` — the Databricks implementation.
+- `sql/` — validation and analytics SQL.
+- `powerbi/` — Power BI assets and measures.
+- `output/screenshort/` — evidence screenshots from Azure, Databricks, and Power BI.
+- `src/` — utility and helper Python modules.
 
 ---
 
-## SQL assets
-
-The `sql/` folder contains supporting SQL scripts for validation and reporting:
-
-- `01_create_database.sql` — creates the project database.
-- `02_create_tables.sql` — checks base and curated tables.
-- `03_validation_queries.sql` — validates row counts and null checks.
-- `04_analytics_queries.sql` — reserved for additional analytics queries.
-- `05_dashboard_queries.sql` — powers KPI and dashboard extracts.
-- `06_views.sql` — defines reusable reporting views.
-- `07_stored_procedures.sql` — contains procedure-style analytical queries.
-
-The SQL layer complements the notebooks and makes it easier to validate the curated dataset in Databricks SQL Warehouse.
-
----
-
-## Screenshots
-
-The `output/screenshort/` folder contains exported evidence from Azure, Databricks, and the dashboard build.
-
-### Azure and storage setup
-
-![Resource group](output/screenshort/02_Resource_Group.png)
-
-![Storage account](output/screenshort/03_Storage_Account.png)
-
-![ADLS containers](output/screenshort/04_ADLS_Containers.png)
-
-![Landing files](output/screenshort/05_Landing_Files.png)
-
-### Databricks setup and processing
-
-![Databricks service overview](output/screenshort/11_Databricks_Service_Overview.png)
-
-![Databricks workspace](output/screenshort/12_Databricks_Workspace.png)
-
-![Compute cluster](output/screenshort/13_Compute_Cluster.png)
-
-![Bronze layer output](output/screenshort/17_Bronze_Delta_Output.png)
-
-![Silver layer output](output/screenshort/19_Silver_Delta_Output.png)
-
-![Gold layer output](output/screenshort/21_Gold_Delta_Output.png)
-
-### Metadata, audit, and pipeline control
-
-![Metadata ingestion](output/screenshort/22_Metadata_Driven_Ingestion.png)
-
-![Metadata configuration](output/screenshort/23_Metadata_Configuration.png)
-
-![Audit log setup](output/screenshort/24_Audit_Log_Setup.png)
-
-![Data quality framework](output/screenshort/25_Data_Quality_Framework.png)
-
-![Pipeline state](output/screenshort/26_Pipeline_State.png)
-
-![Incremental load framework](output/screenshort/27_Incremental_Load_Framework.png)
-
-![SCD Type 2 framework](output/screenshort/28_SCD_Type2_Framework.png)
-
-![Fact table load](output/screenshort/29_Fact_Table_Load.png)
-
-![Dimension tables](output/screenshort/30_Dimension_Tables.png)
-
-![Metadata-driven pipeline](output/screenshort/31_Metadata_Driven_Pipeline.png)
-
-![Logging framework](output/screenshort/32_Logging_Framework.png)
-
-![Orchestration pipeline](output/screenshort/33_Orchestration_Pipeline.png)
-
-![End-to-end execution](output/screenshort/34_End_to_End_Project_Execution.png)
-
-![SQL warehouse](output/screenshort/35_SQL_Warehouse.png)
-
-![Pipeline timeline](output/screenshort/36_End_to_End_Pipeline_Timeline.png)
-
-![Pipeline graph](output/screenshort/37_End_to_End_Pipeline_Graph.png)
-
-![Pipeline status](output/screenshort/38_End_to_End_Pipeline_Status.png)
-
-### Power BI integration
-
-![Power BI data load](output/screenshort/39_PowerBI_Data_Load.png)
-
-![Power BI model view](output/screenshort/40_PowerBI_Model_View.png)
-
-![Dashboard preview](powerbi/dashboard.png)
-
----
-
-## Dashboard
-
-The final Power BI dashboard is built on top of the Gold tables and SQL Warehouse outputs.
-
-### Key KPIs
-
-- Total Patients
-- Total Doctors
-- Total Appointments
-- Total Treatments
-- Total Revenue
-- Average Bill
-
-### Common visuals
-
-- Appointments by doctor
-- Revenue by payment method
-- Appointment trend over time
-- Treatment analysis
-- Patient distribution
-
-### DAX measures
-
-The dashboard measures are maintained in `powerbi/dax_measures.txt`.
-
----
-
-## Setup and execution
+## How to run
 
 ### Prerequisites
 
@@ -353,40 +388,40 @@ The dashboard measures are maintained in `powerbi/dax_measures.txt`.
 - Power BI Desktop
 - Git and GitHub
 
-### Install Python dependencies
+### Install dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### Run order
+### Recommended execution order
 
-1. Configure storage and authentication in `01_ADLS_Connection.ipynb`.
-2. Ingest source files into Bronze using `02_Bronze_Layer.ipynb`.
-3. Clean and validate the data in `03_Silver_Layer.ipynb`.
-4. Create curated Gold tables in `04_Gold_Layer.ipynb`.
-5. Run the supporting notebooks for metadata, logging, quality, incremental load, SCD2, fact, dimension, orchestration, and summary.
-6. Register and query the Gold layer through Databricks SQL Warehouse.
-7. Load the data into Power BI and build the dashboard.
+1. Run `01_ADLS_Connection.ipynb` to configure storage access.
+2. Run `02_Bronze_Layer.ipynb` to ingest raw CSV files.
+3. Run `03_Silver_Layer.ipynb` to clean and standardize data.
+4. Run `04_Gold_Layer.ipynb` to create analytics-ready tables.
+5. Execute the remaining notebooks for metadata, quality, logging, SCD Type 2, orchestration, and summary.
+6. Query the Gold layer through Databricks SQL Warehouse.
+7. Connect Power BI and build or refresh the dashboard.
 
 ### Validation checklist
 
-- Bronze tables are created for each source dataset.
-- Silver tables are cleaned and standardized.
-- Gold tables are available for analytics.
-- SQL Warehouse is connected and queryable.
-- Power BI reads the curated tables successfully.
+- Bronze layer exists for each source dataset.
+- Silver layer is deduplicated and standardized.
+- Gold tables are ready for BI reporting.
+- SQL Warehouse is able to query the curated data.
+- Power BI dashboard loads the expected measures and visuals.
 
 ---
 
 ## Project highlights
 
 - Notebook-first Azure Databricks implementation.
-- Raw-to-curated medallion workflow.
-- Metadata-driven ingestion and auditing.
+- Clean medallion architecture from raw to curated data.
+- Metadata-driven ingestion and audit logging.
 - Incremental load and SCD Type 2 framework support.
-- Reporting-ready star schema for Power BI.
-- End-to-end documentation and screenshots included in the repo.
+- Star-schema model built for reporting.
+- Strong visual documentation using diagrams and screenshots.
 
 ---
 
@@ -413,6 +448,6 @@ B.Tech Computer Science Engineering, JIET
 
 ## Notes
 
-- The repository includes detailed markdown documentation in `docs/` for deeper reading.
-- The screenshots in `output/screenshort/` act as visual proof of the full pipeline setup and execution.
-- The project is centered around Azure Databricks and Power BI, so most implementation details live in notebooks rather than Python application code.
+- The README is designed to be both readable and visually useful on GitHub.
+- Expandable screenshot sections keep the page lighter while still documenting the full project.
+- The project is centered around Azure Databricks and Power BI, so most implementation details live in notebooks rather than Python app code.
